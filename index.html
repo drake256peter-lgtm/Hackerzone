@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HACKERZONE GAME STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Arial,sans-serif}
+header{padding:20px 5%;background:#111522;border-bottom:1px solid #252c40}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand img{width:75px;height:75px;object-fit:contain;border-radius:12px}
+.logo{font-size:24px;font-weight:900;color:#9b70ff}
+.logo span{color:white}
+nav{margin-top:15px;display:flex;gap:18px;flex-wrap:wrap}
+nav a{color:#bbb;text-decoration:none;font-size:14px}
+.hero{padding:50px 6%;background:linear-gradient(120deg,#281052,#101729,#080a12)}
+.hero h1{font-size:36px;margin:0 0 12px}
+.hero p{color:#d0c9df;line-height:1.6}
+.search{display:flex;gap:8px;margin-top:25px;max-width:650px}
+input{padding:15px;border:1px solid #333b50;background:#171d2b;color:white;border-radius:9px;flex:1;min-width:0}
+button{background:#8c5cf6;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;cursor:pointer}
+main{padding:25px 5%}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.filters button{background:#1b2130}
+.filters button.active{background:#8c5cf6}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.game{background:#151a27;border:1px solid #252c3c;border-radius:12px;overflow:hidden}
+.cover{height:125px;background:linear-gradient(135deg,#32205c,#182b45);display:grid;place-items:center;font-size:43px}
+.details{padding:12px}
+.details h3{font-size:16px;margin:4px 0 8px}
+.details p{font-size:12px;color:#aaa;line-height:1.5}
+.details button,.details a{display:block;width:100%;margin-top:8px;text-align:center}
+.details a{background:#8c5cf6;color:white;padding:12px;border-radius:9px;text-decoration:none;font-size:12px;font-weight:bold}
+.tag{color:#a88aff;font-size:11px}
+.notice{color:#aaa;font-size:13px;line-height:1.5}
+footer{text-align:center;padding:35px;color:#888;border-top:1px solid #252c40;margin-top:40px}
+@media(max-width:480px){
+.hero h1{font-size:29px}
+.search{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<img src="hackerzone-logo.jpg" alt="HACKERZONE Logo">
+<div class="logo">HACKERZONE <span>GAME STORE</span></div>
+</div>
+<nav>
+<a href="#">Home</a>
+<a href="#games">All Games</a>
+<a href="#games">Android</a>
+<a href="#games">PC</a>
+<a href="#games">PlayStation</a>
+<a href="#games">Xbox</a>
+</nav>
+</header>
+
+<section class="hero">
+<h1>YOUR WORLD OF GAMING</h1>
+<p>Discover games for Android, PC, PlayStation and Xbox. Search, explore and find your next adventure.</p>
+<div class="search">
+<input id="search" placeholder="Search for your favourite game...">
+<button onclick="renderGames()">SEARCH</button>
+</div>
+</section>
+
+<main id="games">
+<h2>Explore Games</h2>
+<div class="filters">
+<button class="active" onclick="setPlatform('All',this)">All</button>
+<button onclick="setPlatform('Android',this)">Android</button>
+<button onclick="setPlatform('PC',this)">PC</button>
+<button onclick="setPlatform('PlayStation',this)">PlayStation</button>
+<button onclick="setPlatform('Xbox',this)">Xbox</button>
+</div>
+<p class="notice" id="status">Loading games...</p>
+<div class="games" id="gameList"></div>
+</main>
+
+<footer>
+<h3>HACKERZONE GAME STORE</h3>
+<p>Discover your next gaming adventure.</p>
+<p>Direct downloads are provided only for authorised games.</p>
+</footer>
+
+<script>
+const games=[
+{name:"Minecraft",platform:"Android",icon:"🧱",desc:"Build and explore worlds.",url:"https://play.google.com/store/search?q=minecraft&c=apps"},
+{name:"Roblox",platform:"Android",icon:"🎮",desc:"Explore millions of experiences.",url:"https://play.google.com/store/apps/details?id=com.roblox.client"},
+{name:"Call of Duty Mobile",platform:"Android",icon:"🎯",desc:"Mobile action and multiplayer.",url:"https://play.google.com/store/search?q=call%20of%20duty%20mobile&c=apps"},
+{name:"Fortnite",platform:"PC",icon:"🪂",desc:"Explore the Fortnite universe.",url:"https://store.epicgames.com/en-US/p/fortnite"},
+{name:"Grand Theft Auto V",platform:"PC",icon:"🚗",desc:"Explore the open-world game.",url:"https://store.steampowered.com/search/?term=Grand+Theft+Auto+V"},
+{name:"EA SPORTS FC",platform:"PC",icon:"⚽",desc:"Football gaming action.",url:"https://store.steampowered.com/search/?term=EA+SPORTS+FC"},
+{name:"God of War",platform:"PlayStation",icon:"⚔️",desc:"An epic adventure.",url:"https://store.playstation.com/"},
+{name:"Marvel's Spider-Man 2",platform:"PlayStation",icon:"🕸️",desc:"A superhero adventure.",url:"https://store.playstation.com/"},
+{name:"Forza Horizon 5",platform:"Xbox",icon:"🏎️",desc:"Open-world racing.",url:"https://www.xbox.com/games"}
+];
+
+let platform="All";
+
+function setPlatform(p,b){
+platform=p;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+renderGames();
+}
+
+function renderGames(){
+const q=document.getElementById("search").value.toLowerCase();
+const filtered=games.filter(g=>
+(platform==="All"||g.platform===platform)&&
+(g.name.toLowerCase().includes(q)||g.platform.toLowerCase().includes(q))
+);
+
+const list=document.getElementById("gameList");
+list.innerHTML="";
+
+if(!filtered.length){
+list.textContent="No games found. Try another search.";
+return;
+}
+
+filtered.forEach(g=>{
+const card=document.createElement("div");
+card.className="game";
+
+const cover=document.createElement("div");
+cover.className="cover";
+cover.textContent=g.icon||"🎮";
+
+const details=document.createElement("div");
+details.className="details";
+
+const tag=document.createElement("span");
+tag.className="tag";
+tag.textContent=g.platform;
+
+const title=document.createElement("h3");
+title.textContent=g.name;
+
+const desc=document.createElement("p");
+desc.textContent=g.desc||g.description||"Explore this game.";
+
+details.append(tag,title,desc);
+
+if(g.redistribution_allowed===true &&
+g.download_type==="authorized_direct" &&
+typeof g.download_url==="string" &&
+g.download_url.startsWith("https://")){
+const link=document.createElement("a");
+link.href=g.download_url;
+link.textContent="⬇ DOWNLOAD GAME";
+link.target="_blank";
+link.rel="noopener noreferrer";
+details.appendChild(link);
+}else if(g.url){
+const link=document.createElement("a");
+link.href=g.url;
+link.textContent="VIEW OFFICIAL GAME";
+link.target="_blank";
+link.rel="noopener noreferrer";
+details.appendChild(link);
+}else{
+const note=document.createElement("p");
+note.textContent="Direct download is not available.";
+details.appendChild(note);
+}
+
+card.append(cover,details);
+list.appendChild(card);
+});
+}
+
+async function loadDatabase(){
+const status=document.getElementById("status");
+try{
+const response=await fetch("./games.json");
+if(!response.ok)throw new Error("Database unavailable");
+const data=await response.json();
+if(Array.isArray(data.games)){
+data.games.forEach(game=>{
+if(game.redistribution_allowed===true &&
+game.download_type==="authorized_direct"){
+games.push({
+name:game.name,
+platform:game.platform,
+desc:game.description,
+file_size:game.file_size,
+download_url:game.download_url,
+download_type:game.download_type,
+redistribution_allowed:game.redistribution_allowed
+});
+}
+});
+}
+status.textContent="Game catalogue loaded.";
+}catch(error){
+status.textContent="Showing featured games. The game database could not be loaded.";
+}
+renderGames();
+}
+
+document.getElementById("search").addEventListener("input",renderGames);
+loadDatabase();
+</script>
+</body>
+</html>
