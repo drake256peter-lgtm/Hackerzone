@@ -132,3 +132,93 @@ renderGames();
     }
   ]
 }
+
+async function loadHackerzoneGames() {
+  const container = document.createElement("section");
+  container.id = "hackerzone-games";
+  container.style.cssText =
+    "padding:20px;color:white;background:#100b19;font-family:Arial";
+
+  container.innerHTML = `
+    <h2>🎮 HACKERZONE GAME STORE</h2>
+    <input id="gameSearch" placeholder="Search games..."
+      style="padding:12px;width:90%;max-width:400px;border-radius:8px">
+    <div id="gameList">Loading games...</div>
+  `;
+
+  document.body.appendChild(container);
+
+  const list = container.querySelector("#gameList");
+  const search = container.querySelector("#gameSearch");
+
+  let games = [];
+
+  function displayGames(query = "") {
+    list.innerHTML = "";
+
+    const filtered = games.filter(game =>
+      game.name.toLowerCase().includes(query.toLowerCase())
+    );
+
+    if (!filtered.length) {
+      list.textContent = "No games found.";
+      return;
+    }
+
+    filtered.forEach(game => {
+      const card = document.createElement("article");
+      card.style.cssText =
+        "background:#24152f;padding:16px;margin:14px 0;border-radius:12px";
+
+      const title = document.createElement("h3");
+      title.textContent = game.name;
+
+      const details = document.createElement("p");
+      details.textContent =
+        `${game.platform} • ${game.category} • ${game.file_size}`;
+
+      const description = document.createElement("p");
+      description.textContent = game.description;
+
+      card.append(title, details, description);
+
+      if (
+        game.redistribution_allowed === true &&
+        game.download_type === "authorized_direct" &&
+        typeof game.download_url === "string" &&
+        game.download_url.startsWith("https://")
+      ) {
+        const link = document.createElement("a");
+        link.href = game.download_url;
+        link.textContent = "⬇ Download Game";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.style.cssText =
+          "display:inline-block;background:#8b35ff;color:white;padding:12px;border-radius:8px;text-decoration:none";
+        card.appendChild(link);
+      } else {
+        const note = document.createElement("p");
+        note.textContent = "Direct download not available.";
+        card.appendChild(note);
+      }
+
+      list.appendChild(card);
+    });
+  }
+
+  search.addEventListener("input", () => displayGames(search.value));
+
+  try {
+    const response = await fetch("./games.json");
+
+    if (!response.ok) throw new Error("Database unavailable");
+
+    const data = await response.json();
+    games = data.games || [];
+    displayGames();
+  } catch (error) {
+    list.textContent = "Could not load games. Please try again later.";
+  }
+}
+
+loadHackerzoneGames();
