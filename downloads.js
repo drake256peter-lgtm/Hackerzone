@@ -222,3 +222,8 @@ async function loadHackerzoneGames() {
 }
 
 loadHackerzoneGames();
+<img
+  src="hackerzone-logo.jpg"
+  alt="HACKERZONE Logo"
+  style="width:100%; max-width:320px; height:auto; display:block; margin:15px auto; border-radius:15px;"
+>
